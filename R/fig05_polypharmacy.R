@@ -14,7 +14,7 @@
 #   x = index_year (prevalent 2014-2022, incident 2013-2021; see 01_ingest.R).
 #
 # NB: polypharmacy is the measure under review for a consistent 12-month
-# lookback (David vs Oskar's construction); numbers may be refreshed.
+# lookback numbers may be refreshed.
 # ==============================================================================
 
 source("R/00_theme.R")

@@ -61,11 +61,6 @@ make_panel <- function(data, care, var, y_lab, y_lim, y_fmt = waiver(),
     theme(legend.position = "none")
 }
 
-# y-limits set from the new extract's ranges (round headroom above the max):
-#   personal n up to ~128k, nursing n up to ~81k;
-#   personal p up to ~8.0%, nursing p up to ~5.9%.
-# Kept care-specific (as before). Easy to switch the two % panels to a common
-# 0-9 scale if you'd rather compare home care vs nursing home levels directly.
 p1a <- make_panel(df, "personal", "n", "Number of cases",
                   c(0, 150000), scales::label_comma(),
                   tag = "A", title = "Personal home care")

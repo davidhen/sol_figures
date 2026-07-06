@@ -8,8 +8,6 @@
 #
 # Each panel is a fan chart of the HFRS distribution over time:
 #   median line (P50) + IQR ribbon (P25-P75) + outer ribbon (P5-P95).
-# HFRS is a characteristic of the care cohort (higher = frailer); this is the
-# frailty profile of recipients, not the incidence/prevalence of frailty.
 #
 # Data: data/dat_bounds.csv  (measure == "frailty")
 #   x = index_year (prevalent 2014-2022, incident 2013-2021; see 01_ingest.R).

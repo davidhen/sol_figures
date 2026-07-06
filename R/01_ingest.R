@@ -340,17 +340,13 @@ if (nrow(mono_bad) == 0) {
 #     is one point shorter than the prevalent counts (2013-2022) and sits on
 #     2014-2022, while prevalent dementia (a point-in-time flag) runs 2013-2021 in
 #     this extract (2022 not yet linked). So the panels won't all share identical
-#     x-spans; that's correct. (Revisit if Oskar backfills 2022 or extends 2013.)
+#     x-spans; that's correct.
 cat("\n[INFO] index_year span by measure x case_type:\n")
 dat_bounds %>%
   group_by(measure, case_type) %>%
   summarise(from = min(index_year), to = max(index_year),
             n_years = n_distinct(index_year), .groups = "drop") %>%
   print()
-
-# Note: frailty 'pop' (denominator with an NPR link) is marginally larger than
-# core n_all in a few years (e.g. personal incident 2013/14: 54329 vs 54033).
-# Carried as-is; don't assume pop == n_all for the bounds sheets.
 
 
 # ==============================================================================
