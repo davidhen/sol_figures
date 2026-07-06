@@ -78,7 +78,7 @@ Share of each cohort with a dementia flag. Clean and complete.
 [PDF](output/fig03b_dementia_age.pdf)
 
 ### Fig 4 — Frailty (HFRS) fan charts
-Median + IQR + outer ribbon. ⚠️ Note the nursing incident > prevalent pattern and read the frailty caveat before quoting it — it's very likely a property of HFRS, not a real difference.
+Median + IQR + outer ribbon.
 
 ![Fig 4 — frailty](output/fig04_frailty.png)
 [PDF](output/fig04_frailty.pdf)
@@ -101,9 +101,7 @@ Median + IQR + outer ribbon of the ATC3 drug count. ⚠️ **Don't interpret thi
 
 1. **Polypharmacy (Fig 5) — do not interpret yet.** Incident sits ~3 drugs above prevalent in *both* settings, and the gap is basically flat across the whole decade. A real effect (e.g. deprescribing after entry) should bite harder in nursing homes than in home care — it doesn't. 
 
-2. **Frailty (Fig 4) — nursing incident > prevalent is almost certainly an HFRS artefact.** HFRS only accrues from hospital contact. Incident nursing admissions are typically hospital-*precipitated* (loaded HFRS); long-stay prevalent residents are actively kept *out* of hospital (deflated HFRS) — so the measure goes blind exactly where these people are frailest. Don't read it as "long-stayers are less frail." **To confirm in the TRE:** (a) check the HFRS lookback window is identical in length and anchor for both arms; (b) plot HFRS against time-in-care *within* the prevalent pool — if it falls with duration, that settles it. Owner: Oskar.
-
-3. **Incident dementia-by-age is corrupt at source** (`p_dementia_70/80 = 0`, `p_dementia_90 > 1`), which is why Fig 3b's incident panels are excluded. 3a is unaffected.
+2. **Incident dementia-by-age is corrupt at source** (`p_dementia_70/80 = 0`, `p_dementia_90 > 1`), which is why Fig 3b's incident panels are excluded. 3a is unaffected.
 
    The by-age dementia **count** collapsed: the 70 and 80 bands are empty and the whole-cohort total landed in the 90 column, so `p_dementia_90` = (all-ages total ÷ correct 90+ denominator), which is why it overshoots 1. The age-band *denominators* are fine — it's the dementia *numerator* by age that broke. Exact cells in `20260702_prevalent_incident_results_hc_and_nh.xlsx` (data rows 2–10 = windows 2013/14 → 2021/22):
 
@@ -118,13 +116,13 @@ Median + IQR + outer ribbon of the ATC3 drug count. ⚠️ **Don't interpret thi
 
    The counts for 70 and 80 aren't anywhere in the extract, so it can't be patched in the sheet. The **prevalent** sheets did the same split correctly (`personal_prevalent` ES/ET/EU = 0.143/0.148/0.079; `nursing_prevalent` DO/DP/DQ = 0.449/0.460/0.289). 
 
-4. **Dementia age gradient (not a bug, but a reviewer magnet).** Prevalent nursing 90+ shows a *lower* dementia-flag share (~33%) than 80–89 (~53%). Most likely under-diagnosis / different admission pathways at the oldest ages, but we should have the explanation written down before submission.
+3. **Dementia age gradient (not a bug, but a reviewer magnet).** Prevalent nursing 90+ shows a *lower* dementia-flag share (~33%) than 80–89 (~53%). Most likely under-diagnosis / different admission pathways at the oldest ages, but we should have the explanation written down before submission.
 
-5. **Hours are parked (excluded from the paper).** `diag_hours_recording.R` shows the prevalent series has a step-jump in genuine-missing (999) codes from ~0.4% (2017) to ~6% (2018+), while incident stays ~0% throughout. Looks like a municipal reporting/system change, and it sits right on top of the median-hours dip, so there's no trustworthy hours trend to report. (Reconciles with Meyer — 999 had fallen away by 2016.) If we ever refine `boform = 2` into säbo vs service housing using `htjtim`, check that split doesn't inherit the same break.
+4. **Hours are parked (excluded from the paper).** `diag_hours_recording.R` shows the prevalent series has a step-jump in genuine-missing (999) codes from ~0.4% (2017) to ~6% (2018+), while incident stays ~0% throughout. Looks like a municipal reporting/system change, and it sits right on top of the median-hours dip, so there's no trustworthy hours trend to report. (Reconciles with Meyer — 999 had fallen away by 2016.) If we ever refine `boform = 2` into säbo vs service housing using `htjtim`, check that split doesn't inherit the same break.
 
-6. **Fan-chart outer ribbon label.** The `p05` column in `dat_bounds` is actually the source's `25_lb` (the lower band of P25), not a true 5th percentile — which is why it's flat 0 for frailty. Fine as a lower bound, but don't caption it "P5" until Oskar confirms what the `_lb`/`_ub` bands in the released extract actually represent.
+5. **Fan-chart outer ribbon label.** The `p05` column in `dat_bounds` is actually the source's `25_lb` (the lower band of P25), not a true 5th percentile — which is why it's flat 0 for frailty. Fine as a lower bound, but don't caption it "P5" until Oskar confirms what the `_lb`/`_ub` bands in the released extract actually represent.
 
-7. **2019/2020 frailty blip.** Personal incident spikes in that one window (median 3.6, P95 18.1, ~30% at HFRS ≥5) then settles back. Vet it. The window ends March 2020, so it's pre-COVID by a whisker.
+6. **2019/2020 frailty blip.** Personal incident spikes in that one window (median 3.6, P95 18.1, ~30% at HFRS ≥5) then settles back. Vet it. The window ends March 2020, so it's pre-COVID by a whisker.
 
 
 ---
