@@ -1,0 +1,216 @@
+---
+title: "Trends in Long-Term Care Utilisation, Health, and Demographics Among Adults Aged 70+ in Sweden, 2013–2022"
+subtitle: "Released results — descriptive figures and tables"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    theme: cosmo
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(tidyverse)
+library(gt)
+dat <- read_csv("data/dat_long.csv", show_col_types = FALSE)
+```
+
+# Overview
+
+Between 2013 and 2022, personal home care and nursing home provision in Sweden followed diverging trajectories. The number of older adults receiving personal home care grew substantially (+45%, from 88,000 to 128,000 prevalent cases), while nursing home numbers remained essentially flat (~74,000–75,000). However, the growth in personal home care was largely driven by population ageing rather than any expansion in reach: the age-specific utilisation rate barely moved (6.9% to 8.0% of the 70+ population). For nursing homes, the rate actually fell from 5.8% to 4.7%, suggesting a real contraction in access relative to need.
+
+Within this expanding home care population, the nature of provision appears to have shifted. Median approved hours declined from 33 to 29 per month for prevalent cases, and from 21 to 18 for incident cases, consistent across sexes and age groups. This decline occurred against a backdrop of increasing clinical need: median Hospital Frailty Risk Scores rose across all age groups in both home care and nursing home populations between 2013 and 2021, indicating that care recipients are becoming measurably more frail. Simultaneously, security alarm provision rose sharply (from 75% to 89% of prevalent personal care recipients) while instrumental (IADL) service fell (77% to 67%). Taken together, these trends suggest a pattern of substitution: more people are being covered, but with lower-intensity packages that increasingly rely on passive monitoring rather than hands-on support — even as the clinical complexity of the caseload grows.
+
+The clinical profile of care recipients changed over the study period. Median HFRS scores rose across all age groups in both home care and nursing home populations, indicating increasing frailty. Dementia prevalence among nursing home residents climbed from around 40% to 46% overall, with the steepest increases in the 80–89 and 90+ groups. Polypharmacy (median ATC-3 codes) remained stable at 6–7 across settings, suggesting that prescribing patterns have not substantially shifted despite the changing case mix. The proportion widowed declined among both men and women in home care, while living alone remained stable — reflecting broader demographic shifts in partnership patterns among successive cohorts entering old age.
+
+# Tables
+
+```{r table-functions}
+prev_years <- c(2013, 2017, 2022)
+inc_years  <- c(2013, 2017, 2021)
+
+get_val <- function(data, care, case_t, var, grp, yr) {
+  val <- data %>%
+    filter(care_type == care, case_type == case_t,
+           variable == var, group == grp, year == yr) %>%
+    pull(value)
+  if (length(val) == 0 || is.na(val)) return(NA_real_)
+  val
+}
+
+fmt_n   <- function(x) ifelse(is.na(x), "\u2014", format(round(x), big.mark = ","))
+fmt_pct <- function(x) ifelse(is.na(x), "\u2014", paste0(round(x * 100, 1), "%"))
+fmt_med <- function(x) ifelse(is.na(x), "\u2014", as.character(round(x, 1)))
+
+build_table <- function(data, care) {
+  rows <- list()
+  add_row <- function(label, var_n = NULL, var_p = NULL, var_med = NULL,
+                      grp = "all", fmt = "n_pct") {
+    vals <- list(Characteristic = label)
+    for (i in seq_along(prev_years)) {
+      yr_p <- prev_years[i]; yr_i <- inc_years[i]
+      col_prev <- paste0("Prev_", yr_p); col_inc <- paste0("Inc_", yr_i)
+      if (fmt == "n_pct" && !is.null(var_n) && !is.null(var_p)) {
+        n_prev <- get_val(data, care, "prevalent", var_n, grp, yr_p)
+        p_prev <- get_val(data, care, "prevalent", var_p, grp, yr_p)
+        n_inc  <- get_val(data, care, "incident",  var_n, grp, yr_i)
+        p_inc  <- get_val(data, care, "incident",  var_p, grp, yr_i)
+        vals[[col_prev]] <- paste0(fmt_n(n_prev), " (", fmt_pct(p_prev), ")")
+        vals[[col_inc]]  <- paste0(fmt_n(n_inc),  " (", fmt_pct(p_inc),  ")")
+      } else if (fmt == "n_only" && !is.null(var_n)) {
+        vals[[col_prev]] <- fmt_n(get_val(data, care, "prevalent", var_n, grp, yr_p))
+        vals[[col_inc]]  <- fmt_n(get_val(data, care, "incident",  var_n, grp, yr_i))
+      } else if (fmt == "median" && !is.null(var_med)) {
+        vals[[col_prev]] <- fmt_med(get_val(data, care, "prevalent", var_med, grp, yr_p))
+        vals[[col_inc]]  <- fmt_med(get_val(data, care, "incident",  var_med, grp, yr_i))
+      } else {
+        vals[[col_prev]] <- ""; vals[[col_inc]] <- ""
+      }
+    }
+    rows[[length(rows) + 1]] <<- as_tibble(vals)
+  }
+
+  add_row("70+ population", var_n = "pop", fmt = "n_only")
+  add_row("Total cases, n (% of 70+ pop.)", var_n = "n", var_p = "p")
+  add_row("
+Male", var_n = "n", var_p = "p", grp = "male")
+  add_row("
+Female", var_n = "n", var_p = "p", grp = "female")
+  add_row("Age group, n (% of age group)")
+  add_row("
+70\u201379", var_n = "n", var_p = "p", grp = "70-79")
+  add_row("
+80\u201389", var_n = "n", var_p = "p", grp = "80-89")
+  add_row("
+90+", var_n = "n", var_p = "p", grp = "90+")
+  add_row("Dementia diagnosis, n (%)", var_n = "dementia", var_p = "p_dementia")
+  add_row("Median HFRS", var_med = "hfrs", fmt = "median")
+  add_row("Median ATC-3 codes", var_med = "atc3", fmt = "median")
+  if (care == "personal") {
+    add_row("Living alone, n (%)", var_n = "alone", var_p = "p_alone")
+    add_row("
+Male", var_n = "alone", var_p = "p_alone", grp = "male")
+    add_row("
+Female", var_n = "alone", var_p = "p_alone", grp = "female")
+  }
+  add_row("Widowed, n (%)", var_n = "widow", var_p = "p_widow")
+  add_row("
+Male", var_n = "widow", var_p = "p_widow", grp = "male")
+  add_row("
+Female", var_n = "widow", var_p = "p_widow", grp = "female")
+  add_row("Childless, n (%)", var_n = "childless", var_p = "p_childless")
+  add_row("Tertiary education, n (%)", var_n = "tert", var_p = "p_tert")
+  add_row("Secondary education, n (%)", var_n = "second", var_p = "p_second")
+  if (care == "personal") {
+    add_row("Instrumental service, n (%)", var_n = "serv", var_p = "p_serv")
+    add_row("Security alarm, n (%)", var_n = "alarm", var_p = "p_alarm")
+    add_row("Median approved hours/month", var_med = "htjtim", fmt = "median")
+  }
+  bind_rows(rows)
+}
+
+format_gt <- function(tab_data) {
+  tab_data %>%
+    gt() %>%
+    tab_spanner(label = "Prevalent", columns = starts_with("Prev_")) %>%
+    tab_spanner(label = "Incident", columns = starts_with("Inc_")) %>%
+    cols_label(
+      Prev_2013 = "2013", Prev_2017 = "2017", Prev_2022 = "2022",
+      Inc_2013 = "2013/14", Inc_2017 = "2017/18", Inc_2021 = "2021/22"
+    ) %>%
+    tab_style(style = cell_text(weight = "bold"),
+              locations = cells_column_spanners()) %>%
+    tab_style(style = cell_text(indent = px(20)),
+              locations = cells_body(columns = Characteristic,
+                                     rows = str_starts(Characteristic, "\u00a0"))) %>%
+    tab_style(style = cell_text(align = "right"),
+          locations = cells_body(columns = -Characteristic)) %>%
+    tab_style(style = cell_text(align = "right"),
+          locations = cells_column_labels(columns = -Characteristic)) %>%
+    tab_footnote("HFRS = Hospital Frailty Risk Score. ATC-3 = unique 3rd-level Anatomical Therapeutic Chemical codes.") %>%
+    tab_footnote("Percentages are within-group rates (e.g. % of the 70+ population, or % of the relevant sex/age group).") %>%
+    tab_options(table.font.size = px(12))
+}
+```
+
+## Table 1. Personal home care recipients
+
+```{r tbl-personal}
+#| label: tbl-personal
+#| tbl-cap: "Characteristics of personal home care recipients, adults aged 70+, Sweden"
+
+build_table(dat, "personal") %>% format_gt()
+```
+
+## Table 2. Nursing home residents
+
+```{r tbl-nursing}
+#| label: tbl-nursing
+#| tbl-cap: "Characteristics of nursing home residents, adults aged 70+, Sweden"
+
+build_table(dat, "nursing") %>% format_gt()
+```
+
+# Figures
+
+## Figure 1. Total prevalent and incident cases
+
+The number of prevalent personal home care recipients grew by 45% over the decade (88,003 in 2013 to 127,621 in 2022), though the population-adjusted rate increased only modestly from 6.9% to 8.0%. Incident personal care numbers remained broadly stable (~48,000–55,000 per year), suggesting the growth in prevalent cases largely reflects longer durations of care rather than a surge in new uptake.
+
+For nursing homes, prevalent numbers were essentially flat (+1.7%) while the population rate declined from 5.8% to 4.7%, indicating that a shrinking proportion of the ageing population is being admitted to residential care.
+
+![](output/fig01_total_cases.png){width=100%}
+
+## Figure 2. Cases by age group
+
+Among personal home care recipients, growth in absolute numbers was concentrated in the 80–89 age group. Age-specific utilisation rates show the 90+ group consistently has the highest rate (~25–30%), followed by 80–89 (~12–13%) and 70–79 (~3%). By 2022, over 55% of all adults aged 90+ were receiving either personal home care (30%) or residing in a nursing home (25%), compared with around 20% among those aged 80–89 and 5% among those aged 70–79.
+
+![](output/fig02a_personal_care_by_age.png){width=100%}
+
+![](output/fig02b_nursing_home_by_age.png){width=100%}
+
+## Figure 3. Median approved home care hours
+
+Median monthly hours for prevalent personal care recipients declined from 33 to 29 hours between 2013 and 2022, a pattern consistent across both sexes. Incident cases received fewer hours than prevalent cases throughout, suggesting that new entrants have always been allocated less-intensive packages. The gap between incident and prevalent medians is consistent with hours increasing over the course of an individual's care episode, though this cannot be confirmed from repeated cross-sectional data.
+
+![](output/fig03_hours.png){width=100%}
+
+## Figure 4. Instrumental service and security alarm co-receipt
+
+Among prevalent personal care recipients, the proportion also receiving a security alarm rose from 75.4% to 88.7%, while the proportion receiving instrumental (IADL) service fell from 77.4% to 67.4%. A similar divergence was observed for incident cases (alarms 75.4% to 84.0%; instrumental service 70.3% to 59.4%). This substitution pattern — replacing hands-on practical support with passive alarm monitoring — represents a fundamental shift in the nature of home care provision.
+
+![](output/fig04_service_utilisation.png){width=100%}
+
+## Figure 5. Hospital Frailty Risk Score (HFRS)
+
+Median HFRS rose across all age groups in both settings between 2013 and 2021. Among prevalent personal care recipients, the increase was most marked in the 80–89 group (3.7 to 6.0) and 70–79 group (5.6 to 7.0). Nursing home residents showed higher baseline frailty and steeper increases (e.g. 70–79: 8.0 to 10.0). The consistent upward trend indicates that care recipients are becoming increasingly frail — a finding that sits in tension with the concurrent decline in hours of care.
+
+![](output/fig05_hfrs.png){width=100%}
+
+## Figure 6. Dementia diagnosis
+
+Among personal home care recipients, the proportion with a recorded dementia diagnosis remained relatively stable across the study period (around 13–15% for those aged 70–79 and 80–89), though a modest increase was observed in the 90+ group (7.9% to 9.2%). Dementia prevalence was substantially higher among nursing home residents and rose steadily across all age groups, from 46% to 53% in the 80–89 group and from 29% to 34% among those aged 90+
+
+![](output/fig06a_dementia_personal.png){width=100%}
+
+![](output/fig06b_dementia_nursing.png){width=100%}
+
+## Figure 7. Living alone and widowed
+
+Among prevalent personal home care recipients, women were substantially more likely than men to live alone (77–79% vs 55–58%) and to be widowed (58–65% vs 29–33%). The proportion widowed declined over the period for both sexes, particularly among incident female cases (55.6% to 43.7%), likely reflecting the increasing longevity of male partners in successive cohorts. The proportion living alone remained relatively stable, suggesting that while fewer women are widowed, they are not necessarily cohabiting more — potentially indicating rising rates of separation or never-partnered individuals entering old age.
+
+![](output/fig07a_living_alone.png){width=100%}
+
+![](output/fig07b_widowed.png){width=100%}
+
+## Figure 8. Polypharmacy (ATC-3 codes)
+
+Median unique ATC-3 prescriptions were remarkably stable across the decade, sitting at 6–7 for all age groups in both settings. The stability of polypharmacy levels despite rising frailty (Figure 5) may suggest either that prescribing has been appropriately restrained, or that the HFRS increase reflects non-pharmacological morbidity.
+
+![](output/fig08_atc3.png){width=100%}
