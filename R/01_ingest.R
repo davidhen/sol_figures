@@ -3,12 +3,6 @@
 # Read the (new) released results spreadsheet and reshape into tidy tibbles for
 # the five paper figures.
 #
-# NB: This is a full rewrite for the 2026-07-02 extract ("new version of truth").
-# The new file is structurally different from the old one:
-#   - 10 sheets (was 4); many new columns in the core sheets
-#   - frailty and polypharmacy moved into their OWN sheets, laid out as four
-#     stacked blocks with percentile bounds (not the old {var}_{group} shape)
-#
 # Rather than ingest all ~200 columns of the core sheets (most unused by the 5
 # figures), we pull only what the figures need. This keeps the pipeline lean and
 # side-steps the forest of duplicated iqr25/iqr75/90th/mean/sd headers.
